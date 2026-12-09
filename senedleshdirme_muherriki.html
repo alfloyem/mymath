@@ -28,12 +28,19 @@ ul.ls,ol.ls{margin:0;padding-left:1.4em}ul.ls li,ol.ls li{margin-bottom:5px}
 .opts.auto{display:flex;flex-wrap:wrap}.opts.auto span{flex:none;white-space:nowrap;margin-right:14px}
 .opts{display:grid;gap:2.5px 0;margin-top:2px;padding-left:10px}
 .ans{margin-top:6px;color:var(--red)}.bx{display:inline-block;width:20px;height:22px;border:1px solid var(--line);margin-left:3px;vertical-align:middle}
+.ck-sub{font-size:12px;color:#555;margin-bottom:10px}
+.ck-row{display:flex;align-items:center;gap:8px;height:28px;font-size:13px}
+.ck-n{width:30px;font-weight:700;color:var(--red);text-align:right}
+.ck-bs{display:inline-flex;gap:6px}
+.ck-b{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border:1.2px solid var(--line);border-radius:50%;font-size:11px;font-weight:700;color:#444}
+.ck-ln{color:#444;letter-spacing:1px}
 .measure{position:absolute;left:-9999px;top:0;visibility:hidden}
-.editor{position:fixed;right:12px;bottom:12px;width:430px;max-width:calc(100% - 24px);background:#fff;color:#222;border:1px solid #bbb;border-radius:8px;font-size:12px;z-index:9;box-shadow:0 4px 18px rgba(0,0,0,.2)}
+.editor{position:fixed;right:12px;bottom:12px;width:450px;max-width:calc(100% - 24px);background:#fff;color:#222;border:1px solid #bbb;border-radius:8px;font-size:12px;z-index:9;box-shadow:0 4px 18px rgba(0,0,0,.2)}
 .editor summary{padding:8px 12px;cursor:pointer;font-weight:600}
-.editor textarea{display:block;width:calc(100% - 16px);height:260px;margin:0 8px;font:11px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical;white-space:pre;overflow:auto}
+.editor textarea{display:block;width:calc(100% - 16px);height:250px;margin:0 8px;font:11px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical;white-space:pre;overflow:auto}
 .bar{display:flex;gap:6px;padding:8px;align-items:center;flex-wrap:wrap}
-.editor button,.editor select{padding:5px 10px;border:1px solid #999;border-radius:5px;background:#f4f4f4;cursor:pointer}
+.editor button,.editor select{padding:5px 9px;border:1px solid #999;border-radius:5px;background:#f4f4f4;cursor:pointer;font-size:11.5px;max-width:155px}
+.chk{display:inline-flex;align-items:center;gap:4px;cursor:pointer;user-select:none;font-size:11.5px}
 #status{font-size:11px;color:#b00;flex:1 1 100%}
 @page{size:A4;margin:0}
 @media print{html,body{background:#fff;width:210mm}.page{margin:0;zoom:1!important}.page:last-child{break-after:auto}.editor,.measure{display:none}}
@@ -44,9 +51,24 @@ ul.ls,ol.ls{margin:0;padding-left:1.4em}ul.ls li,ol.ls li{margin-bottom:5px}
 <div id="m" class="measure"></div>
 <details class="editor" id="editor">
 <summary>Sənəd redaktoru</summary>
-<div class="bar"><select id="mode"><option value="qayda">Qayda mühərriki</option><option value="imtahan">İmtahan mühərriki</option></select></div>
+<div class="bar">
+<select id="mode"><option value="qayda">Qayda mühərriki</option><option value="imtahan">İmtahan mühərriki</option></select>
+<select id="tpl"><option value="">Şablon seç…</option></select>
+<select id="docs"><option value="">Sənədlər…</option></select>
+<label class="chk"><input type="checkbox" id="cardOn" checked> Cavab kartı</label>
+</div>
 <textarea id="src" spellcheck="false"></textarea>
-<div class="bar"><button id="apply">Tətbiq et</button><button id="print">Çap / PDF</button><button id="reset">Sıfırla</button><span id="status"></span></div>
+<div class="bar">
+<button id="apply">Tətbiq et</button>
+<button id="print">Çap / PDF</button>
+<button id="reset">Sıfırla</button>
+<button id="dup">Kopyala</button>
+<button id="del">Sil</button>
+<button id="exp">Yüklə (.json)</button>
+<button id="impBtn">Fayl aç</button>
+<input type="file" id="imp" accept=".json" hidden>
+<span id="status"></span>
+</div>
 </details>
 
 <script>
@@ -61,7 +83,7 @@ const GEO={qayda:{mx:57,mt:57,cap:1000,gap:24,lh:1.45,fs:13.5},imtahan:{mx:38,mt
 
 /* ===== Sənəd formatı =====
  mode      : "qayda" | "imtahan"
- title, info?, watermark, startAt?, cols? (qayda 1, imtahan 2), fs? (şrift px)
+ title, info?, watermark, startAt?, cols? (qayda 1, imtahan 2), fs? (şrift px), cardOn? (imtahan: true)
  blocks[]  :
   h{t,l}  p{t}  note{t,m}  ps{t,n}  eq{t}  list{items,n?}  gap{h}  pb  row{w[],items[]}
   fig{w,h,o?:[ox,oy,k],items:[["line",x1,y1,x2,y2],["arc",cx,cy,r,a1,a2],["circle",cx,cy,r],
@@ -116,9 +138,70 @@ imtahan:{
  ]
 }
 };
-/* q: "o" varsa test (A–E), yoxdursa yalnız sual + boş yer (cavab kartı ayrıdır) */
+/* q: "o" varsa test (A–E), yoxdursa yalnız sual + boş yer */
+
+/* ===== Hazır şablonlar ===== */
+const TEMPLATES={
+ test5:{
+  name:"5 variantlı test (2 sütun)",
+  mode:"imtahan",
+  title:"SINAQ",
+  info:"Ad, soyad: ______________________",
+  watermark:"MƏKTƏB ADI",
+  startAt:1,
+  cols:2,
+  letters:"ABCDE",
+  space:57,
+  perCol:0,
+  fs:14,
+  cardOn:true,
+  blocks:[
+   {type:"q",t:"$5^2-2\\cdot 3$ ifadəsinin qiymətini tapın.",o:["16","19","20","22","25"]},
+   {type:"q",t:"$\\dfrac{3}{4}+\\dfrac{1}{6}$ cəmini hesablayın.",o:["$\\dfrac{7}{12}$","$\\dfrac{11}{12}$","$\\dfrac{5}{6}$","$\\dfrac{13}{12}$","$1$"]}
+  ]
+ },
+ acik:{
+  name:"Açıq suallar (1 sütun)",
+  mode:"imtahan",
+  title:"YAZILI İŞ",
+  info:"Ad, soyad: ______________________",
+  watermark:"MƏKTƏB ADI",
+  startAt:1,
+  cols:1,
+  letters:"ABCDE",
+  space:150,
+  perCol:0,
+  fs:14,
+  cardOn:true,
+  blocks:[
+   {type:"q",t:"$x^2-5x+6=0$ tənliyini həll edin. Həllin gedişini yazın.",space:150},
+   {type:"q",t:"Düzbucaqlı üçbucağın katetləri $6\\text{ sm}$ və $8\\text{ sm}$-dir. Hipotenuzu tapın.",space:150}
+  ]
+ },
+ "qayda_nümunə":{
+  name:"Qayda vərəqi (nümunə)",
+  mode:"qayda",
+  title:"Mövzu adı",
+  info:"",
+  watermark:"MƏKTƏB ADI",
+  startAt:1,
+  cols:1,
+  letters:"ABCDE",
+  space:60,
+  perCol:0,
+  fs:13.5,
+  blocks:[
+   {type:"h",t:"Əsas anlayışlar",l:1},
+   {type:"p",t:"**Tərif:** Müxtəsər vurma düsturları cəbri ifadələrin sadələşdirilməsində istifadə olunur."},
+   {type:"eq",t:"a^2 - b^2 = (a-b)(a+b)"},
+   {type:"note",t:"İki ifadənin kvadratları fərqi onların fərqi ilə cəminin hasilinə bərabərdir."},
+   {type:"ps",n:1,t:"Hesablamalarda işarələrə diqqət yetirin."}
+  ]
+ }
+};
 
 const $=id=>document.getElementById(id),J=JSON.stringify;
+const clone=d=>typeof structuredClone==='function'?structuredClone(d):JSON.parse(J(d));
 const el=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e};
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const inl=s=>String(s??'').split(/(\$[^$]+\$)/).map(t=>/^\$[^$]+\$$/.test(t)?'\\('+esc(t.slice(1,-1))+'\\)':esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\/\/(.+?)\/\//g,'<i>$1</i>')).join('');
@@ -160,8 +243,14 @@ const T={
  q:(b,c)=>{
   if(b.start!=null)c.n=num(b.start,c.n);
   const n=c.n++,has=Array.isArray(b.o)&&b.o.length;
+  if(c.qs)c.qs.push({n,has,len:has?Math.min(5,b.o.length):0});
+  let fg='';
+  if(b.fig!==undefined&&b.fig!==null){
+   if(b.fig&&typeof b.fig==='object'&&b.fig.type==='fig')fg=fig(b.fig);
+   else if(c.msgs)c.msgs.push(`blok ${(c.bi??0)+1}: q.fig "fig" tipli obyekt olmalıdır`);
+  }
   const o=has?`<div class="opts${b.oc?'':' auto'}"${b.oc?` style="grid-template-columns:repeat(${num(b.oc,2)},1fr)"`:''}>${b.o.slice(0,5).map((x,i)=>`<span><b>${esc(c.L[i]||'ABCDE'[i])})</b> ${inl(x)}</span>`).join('')}</div>`:'';
-  return `<div class="q"><p class="qt"><b class="qn">${n}.</b> ${inl(b.t)}</p>${b.fig?fig(b.fig):''}${o}<div style="height:${num(b.space,c.sp)}px"></div></div>`;
+  return `<div class="q"><p class="qt"><b class="qn">${n}.</b> ${inl(b.t)}</p>${fg}${o}<div style="height:${num(b.space,c.sp)}px"></div></div>`;
  }
 };
 
@@ -187,6 +276,42 @@ function validate(d){
  d.blocks.forEach((b,i)=>{if(!b||typeof b!=='object')throw new Error(`blok ${i+1} obyekt olmalıdır`)});
 }
 
+/* ===== Cavab kartı səhifəsi (imtahan) ===== */
+function buildAnswerCard(d,qs,L,G,fs){
+ const closedCount=qs.filter(x=>x.has).length;
+ const perPage=60,out=[];
+ for(let s=0;s<qs.length;s+=perPage){
+  const chunk=qs.slice(s,s+perPage);
+  const pe=el('div','page ex');pe.style.fontSize=fs+'px';pe.style.setProperty('--lh',G.lh);
+  const h=el('h1');h.textContent='Cavab kartı';pe.append(h);
+  const info=el('div','info');info.textContent=d.info||`Qapalı test: ${closedCount}`;pe.append(info);
+  if(d.watermark){const w=el('div','wm');w.textContent=d.watermark;pe.append(w)}
+  const cs=el('div','cols two');
+  cs.style.cssText+=`;left:${G.mx}px;right:${G.mx}px;gap:${G.gap}px;top:${G.mt+34}px;height:${G.cap-34}px`;
+  const mid=Math.ceil(chunk.length/2);
+  [chunk.slice(0,mid),chunk.slice(mid)].forEach((grp,ci)=>{
+   const col=el('div','col');
+   if(s===0&&ci===0){const sub=el('div','ck-sub');sub.textContent=`Qapalı suallar: ${closedCount} · Cəmi: ${qs.length}`;col.append(sub)}
+   grp.forEach(q=>{
+    const row=el('div','ck-row');
+    const numEl=el('span','ck-n');numEl.textContent=`${q.n}.`;row.append(numEl);
+    if(q.has){
+     const bs=el('span','ck-bs');
+     for(let i=0;i<q.len;i++){const b=el('span','ck-b');b.textContent=L[i]||'ABCDE'[i];bs.append(b)}
+     row.append(bs);
+    }else{
+     const ln=el('span','ck-ln');ln.textContent='____';row.append(ln);
+    }
+    col.append(row);
+   });
+   cs.append(col);
+  });
+  const pn=el('div','pn');
+  pe.append(cs,pn);out.push(pe);
+ }
+ return out;
+}
+
 let rid=0;
 async function render(d){
  validate(d);const id=++rid,msgs=[];
@@ -195,11 +320,12 @@ async function render(d){
  root.style.setProperty('--scale',1);
  document.title=String(d.title||'Sənəd');
  const M=$('m');M.style.width=colW+'px';M.style.fontSize=fs+'px';M.style.setProperty('--lh',G.lh);M.innerHTML='';
- const ctx={n:num(d.startAt,1),cols,sp:num(d.space,exam?57:60),L:String(d.letters||'ABCDE')};
+ const ctx={n:num(d.startAt,1),cols,sp:num(d.space,exam?57:60),L:String(d.letters||'ABCDE'),msgs,qs:[],bi:0};
  const items=[];
  d.blocks.forEach((b,i)=>{
   if(b.type=='pb'){items.push({pb:true});return}
   const f=T[b.type];if(!f){msgs.push(`blok ${i+1}: naməlum tip "${b.type}"`);return}
+  ctx.bi=i;
   const w=el('div','blk');w.innerHTML=f(b,ctx);M.append(w);
   items.push({el:w,i,keep:b.type=='h'});
  });
@@ -222,37 +348,176 @@ async function render(d){
   if(d.watermark){const w=el('div','wm');w.textContent=d.watermark;pe.append(w)}
   const cs=el('div','cols'+(cols>1?' two':''));cs.style.cssText+=`;left:${G.mx}px;right:${G.mx}px;gap:${G.gap}px;top:${G.mt+(pi==0?first:0)}px;height:${G.cap-(pi==0?first:0)}px`;
   pg.forEach(c=>{const col=el('div','col');c.forEach(it=>col.append(it.el));cs.append(col)});
-  const pn=el('div','pn');pn.textContent=`${pi+1} / ${pages.length}`;
+  const pn=el('div','pn');
   pe.append(cs,pn);host.append(pe);
  });
+ if(exam&&d.cardOn!==false&&ctx.qs.length){
+  buildAnswerCard(d,ctx.qs,ctx.L,G,fs).forEach(pe=>host.append(pe));
+ }
+ const allPages=host.querySelectorAll('.page');
+ allPages.forEach((pe,idx)=>{const pn=pe.querySelector('.pn');if(pn)pn.textContent=`${idx+1} / ${allPages.length}`});
  msgs.length&&console.warn(msgs);
  $('status').style.color=msgs.length?'#b00':'#070';
- $('status').textContent=msgs.length?msgs.join(' · '):`${pages.length} səhifə, ${items.filter(x=>x.el).length} blok`;
+ $('status').textContent=msgs.length?msgs.join(' · '):`${allPages.length} səhifə, ${items.filter(x=>x.el).length} blok`;
  fit();
 }
 function fit(){const w=document.documentElement.clientWidth||innerWidth;document.documentElement.style.setProperty('--scale',Math.min(1,(w-16)/P.w))}
 
-/* ===== Redaktor ===== */
+/* ===== Redaktor və saxlama ===== */
 const pretty=d=>{const{blocks,...r}=d;return '{\n'+Object.entries(r).map(([k,v])=>` ${J(k)}: ${J(v)},`).join('\n')+'\n "blocks": [\n'+blocks.map(b=>'  '+J(b)).join(',\n')+'\n ]\n}'};
-const KEY=m=>'omr3-'+m;
-function load(m){try{const s=localStorage.getItem(KEY(m));if(s){const d=JSON.parse(s);validate(d);return d}}catch(e){}return DEF[m]}
-let mode='qayda',doc=load(mode);
-async function show(d){$('src').value=pretty(d);try{await render(d)}catch(e){$('status').textContent='Xəta: '+e.message}}
+const KEY=m=>'omr3-'+m,IDX_KEY='omr3-index';
+const docKey=(m,t)=>'omr3-'+m+'-'+String(t||'sened').trim();
+
+function getIndex(){try{const arr=JSON.parse(localStorage.getItem(IDX_KEY)||'[]');return Array.isArray(arr)?arr:[]}catch(e){return []}}
+function setIndex(arr){try{localStorage.setItem(IDX_KEY,J(arr))}catch(e){}}
+function load(m){try{const s=localStorage.getItem(KEY(m));if(s){const d=JSON.parse(s);validate(d);return d}}catch(e){}return clone(DEF[m])}
+function setStatus(msg,err){$('status').style.color=err?'#b00':'#070';$('status').textContent=msg}
+
+let mode='qayda',doc=load(mode),curKey='';
+
+function refreshDocs(){
+ const sel=$('docs'),prev=curKey||sel.value;
+ sel.innerHTML='<option value="">Sənədlər…</option>';
+ getIndex().forEach(k=>{
+  const opt=document.createElement('option');opt.value=k;
+  try{const raw=localStorage.getItem(k);const d=raw?JSON.parse(raw):null;opt.textContent=d?`${d.title||'Adsız'} (${d.mode||'qayda'})`:k}
+  catch(e){opt.textContent=k}
+  sel.append(opt);
+ });
+ if(prev&&[...sel.options].some(o=>o.value===prev))sel.value=prev;
+}
+
+function initTemplates(){
+ const sel=$('tpl');
+ Object.entries(TEMPLATES).forEach(([k,t])=>{
+  const opt=document.createElement('option');opt.value=k;opt.textContent=t.name;sel.append(opt);
+ });
+}
+
+function syncControls(d){
+ $('mode').value=mode;
+ $('cardOn').checked=d.cardOn!==false;
+ $('cardOn').disabled=(d.mode||mode)!=='imtahan';
+}
+
+async function show(d){
+ $('src').value=pretty(d);
+ syncControls(d);
+ try{await render(d)}catch(e){setStatus('Xəta: '+e.message,true)}
+}
+
 async function apply(){
  let d;
- try{d=JSON.parse($('src').value.replace(/^\uFEFF/,''))}catch(e){$('status').style.color='#b00';$('status').textContent='JSON sintaksis xətası: '+e.message;return}
- try{await render(d)}catch(e){$('status').style.color='#b00';$('status').textContent='Struktur xətası: '+e.message;return}
- doc=d;if(d.mode&&DEF[d.mode]){mode=d.mode;$('mode').value=mode}
- try{localStorage.setItem(KEY(mode),J(doc))}catch(e){}
+ try{d=JSON.parse($('src').value.replace(/^\uFEFF/,''))}catch(e){setStatus('JSON sintaksis xətası: '+e.message,true);return}
+ try{await render(d)}catch(e){setStatus('Struktur xətası: '+e.message,true);return}
+ doc=d;if(d.mode&&DEF[d.mode]){mode=d.mode}
+ syncControls(doc);
+ try{
+  localStorage.setItem(KEY(mode),J(doc));
+  if(curKey)localStorage.setItem(curKey,J(doc));
+ }catch(e){}
+ refreshDocs();
 }
+
 $('apply').onclick=apply;
 $('print').onclick=()=>{document.documentElement.style.setProperty('--scale',1);print();fit()};
-$('reset').onclick=()=>{try{localStorage.removeItem(KEY(mode))}catch(e){}doc=DEF[mode];show(doc)};
-$('mode').onchange=e=>{mode=e.target.value;doc=load(mode);show(doc)};
+$('reset').onclick=()=>{try{localStorage.removeItem(KEY(mode))}catch(e){}curKey='';$('docs').value='';doc=clone(DEF[mode]);show(doc)};
+
+$('mode').onchange=e=>{
+ try{
+  const cur=JSON.parse($('src').value.replace(/^\uFEFF/,''));
+  validate(cur);
+  localStorage.setItem(KEY(mode),J(cur));
+  if(curKey)localStorage.setItem(curKey,J(cur));
+ }catch(err){}
+ mode=e.target.value;curKey='';$('docs').value='';doc=load(mode);show(doc);
+};
+
+$('tpl').onchange=e=>{
+ const k=e.target.value;if(!k||!TEMPLATES[k])return;
+ if(!confirm('Cari sənəd seçilən şablonla əvəz olunacaq. Davam edilsin?')){e.target.value='';return}
+ const {name,...tplDoc}=clone(TEMPLATES[k]);
+ doc=tplDoc;mode=doc.mode||'qayda';curKey='';$('docs').value='';e.target.value='';
+ try{localStorage.setItem(KEY(mode),J(doc))}catch(err){}
+ show(doc);
+};
+
+$('cardOn').onchange=e=>{
+ doc.cardOn=e.target.checked;
+ $('src').value=pretty(doc);
+ try{localStorage.setItem(KEY(mode),J(doc));if(curKey)localStorage.setItem(curKey,J(doc))}catch(err){}
+ render(doc);
+};
+
+$('dup').onclick=()=>{
+ const copy=clone(doc);
+ const m=copy.mode||mode||'qayda';
+ const idx=getIndex();
+ const existingTitles=new Set(idx.map(k=>{try{const x=JSON.parse(localStorage.getItem(k)||'null');return x&&x.mode===m?x.title:null}catch(e){return null}}).filter(Boolean));
+ const base=String(copy.title||'Sənəd').trim();
+ let cand=`${base} (kopya)`,c=2;
+ while(existingTitles.has(cand)||localStorage.getItem(docKey(m,cand))!==null){cand=`${base} (kopya ${c++})`}
+ copy.title=cand;
+ const k=docKey(m,cand);
+ try{localStorage.setItem(k,J(copy))}catch(e){setStatus('Saxlama xətası: '+e.message,true);return}
+ if(!idx.includes(k)){idx.push(k);setIndex(idx)}
+ curKey=k;doc=copy;mode=m;
+ refreshDocs();$('docs').value=k;
+ show(doc);
+};
+
+$('docs').onchange=e=>{
+ const k=e.target.value;if(!k){curKey='';return}
+ const raw=localStorage.getItem(k);
+ if(!raw){setStatus('Sənəd tapılmadı',true);return}
+ try{
+  const d=JSON.parse(raw);validate(d);
+  curKey=k;doc=d;if(d.mode&&DEF[d.mode])mode=d.mode;
+  show(doc);
+ }catch(err){setStatus('Sənəd oxunma xətası: '+err.message,true)}
+};
+
+$('del').onclick=()=>{
+ const k=$('docs').value||curKey;
+ if(!k){setStatus('Silmək üçün Sənədlər siyahısından sənəd seçin',true);return}
+ if(!confirm('Seçilən sənədi silmək istədiyinizə əminsiniz?'))return;
+ try{localStorage.removeItem(k)}catch(e){}
+ setIndex(getIndex().filter(x=>x!==k));
+ if(curKey===k)curKey='';
+ refreshDocs();$('docs').value='';
+ setStatus('Sənəd silindi',false);
+};
+
+$('exp').onclick=()=>{
+ const safeTitle=String(doc.title||'sened').replace(/[\\/:*?"<>|]/g,'_').trim()||'sened';
+ const m=doc.mode||mode||'qayda';
+ const blob=new Blob([pretty(doc)],{type:'application/json;charset=utf-8'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=url;a.download=`${m}_${safeTitle}.json`;
+ document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
+};
+
+$('impBtn').onclick=()=>$('imp').click();
+$('imp').onchange=async e=>{
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ try{
+  const txt=await f.text();
+  const d=JSON.parse(txt.replace(/^\uFEFF/,''));
+  validate(d);
+  doc=d;if(d.mode&&DEF[d.mode])mode=d.mode;
+  curKey='';$('docs').value='';
+  try{localStorage.setItem(KEY(mode),J(doc))}catch(err){}
+  await show(doc);
+ }catch(err){setStatus('İmport xətası: '+err.message,true)}
+ e.target.value='';
+};
+
 addEventListener('resize',fit);
 addEventListener('beforeprint',()=>document.documentElement.style.setProperty('--scale',1));
 addEventListener('afterprint',fit);
 if(innerWidth>=1100)$('editor').open=true;
+initTemplates();
+refreshDocs();
 show(doc);
 </script>
 </body>

@@ -3,9 +3,9 @@
 Bu alətlə iki cür A4 sənəd hazırlaya bilərsiniz:
 
 - **Qayda vərəqi**: mövzu qaydaları, düsturlar, şəkillər, qeydlər.
-- **İmtahan vərəqi**: nömrələnmiş suallar, variantlar (A–E), yazı üçün boş yer.
+- **İmtahan vərəqi**: nömrələnmiş suallar, variantlar (A–E), yazı üçün boş yer və avtomatik **Cavab kartı**.
 
-Sənədi **mətn kimi** yazırsınız, alət onu A4 səhifələrə düzür. Sonra **Çap / PDF** ilə çıxarırsınız. Proqramlaşdırma bilmək lazım deyil: aşağıdakı hazır nümunələri götürüb məzmunu dəyişmək kifayətdir.
+Sənədi **mətn kimi** yazırsınız, alət onu A4 səhifələrə düzür. Sonra **Çap / PDF** ilə çıxarırsınız. Proqramlaşdırma bilmək lazım deyil: hazır şablonlardan və aşağıdakı nümunələrdən istifadə edib məzmunu dəyişmək kifayətdir.
 
 ---
 
@@ -13,15 +13,24 @@ Sənədi **mətn kimi** yazırsınız, alət onu A4 səhifələrə düzür. Sonr
 
 1. `senedleshdirme_muherriki.html` faylını **Chrome**-da açın. **İnternet lazımdır** (düsturlar internetdən yüklənən MathJax ilə çəkilir).
 2. Sağ aşağıdakı **Sənəd redaktoru** panelini açın (telefon və planşetdə panel bağlı başlayır).
-3. Yuxarıdan rejimi seçin: **Qayda mühərriki** və ya **İmtahan mühərriki**.
-4. Mətn qutusundakı nümunənin üzərində dəyişiklik edin.
+   - **Panelin mətn təsviri:** Üst sətirdə **Rejim** (`Qayda mühərriki` / `İmtahan mühərriki`), **Şablon seç…**, **Sənədlər…** açılan siyahıları və **Cavab kartı** işarə qutusu yerləşir. Ortada JSON mətn qutusu, aşağıda isə əməliyyat düymələri və status sətri var.
+3. Yuxarıdan rejimi seçin: **Qayda mühərriki** və ya **İmtahan mühərriki** (rejim dəyişəndə cari mətn avtomatik yadda saxlanılır).
+4. Mətn qutusundakı nümunənin üzərində dəyişiklik edin və ya **Şablon seç…** siyahısından hazır şablon götürün.
 5. **Tətbiq et** düyməsini basın. Səhifə yenilənir.
 6. Alt sətirdə **yaşıl** yazı ("2 səhifə, 14 blok") hər şeyin qaydasında olduğunu, **qırmızı** yazı isə xəta və ya xəbərdarlıq olduğunu göstərir.
 7. Hazır olanda **Çap / PDF** basın (ayarlar bölmə 9-da).
 
-Düymələr: **Tətbiq et** (yeniləyir), **Çap / PDF**, **Sıfırla** (cari rejimin nümunəsini geri qaytarır, sizin yazdığınız silinir).
+Düymələr və seçimlər:
+- **Tətbiq et**: mətn qutusundakı dəyişiklikləri səhifəyə tətbiq edir və yadda saxlayır.
+- **Çap / PDF**: brauzerin çap / PDF pəncərəsini açır.
+- **Sıfırla**: cari rejimin ilkin nümunəsini geri qaytarır (yazdığınız dəyişikliklər sıfırlanır).
+- **Kopyala**: cari sənədin surətini yaradır və **Sənədlər…** siyahısına əlavə edir.
+- **Sil**: **Sənədlər…** siyahısından seçilmiş sənədi silir.
+- **Yüklə (.json)**: cari sənədi `.json` faylı kimi kompüterə endirir.
+- **Fayl aç**: kompüterdən `.json` faylı seçib redaktora yükləyir.
+- **Şablon seç…**: hazır şablonlardan birini seçib redaktora yükləyir.
 
-> **Vacib:** Sənədiniz brauzerdə avtomatik yadda qalır, amma brauzer məlumatı silinsə itər. Hər sənədin mətnini (qutudakı hamısını) ayrıca `.json` və ya `.txt` faylına kopyalayıb saxlayın. Başqasına göndərmək üçün də həmin mətni göndərin, o da öz redaktoruna yapışdırıb **Tətbiq et** basır.
+> **Vacib:** Sənədiniz brauzerdə avtomatik yadda qalır, amma brauzer məlumatı silinsə itə bilər. Artıq **Yüklə (.json)** və **Fayl aç** düymələri ilə sənədlərinizin ehtiyat nüsxəsini saxlamaq və başqasına göndərmək mümkündür — vacib sənədləri mütləq `.json` faylı kimi yükləyib saxlamağınız tövsiyə olunur.
 
 ---
 
@@ -55,7 +64,7 @@ Hər sənədin ən üstündə ümumi parametrlər olur:
  "title": "Həqiqi ədədlər",
  "watermark": "GÜNEL QASIMOVA",
  "blocks": [
-  ...
+  {"type":"p","t":"Nümunə mətn."}
  ]
 }
 ```
@@ -72,6 +81,7 @@ Hər sənədin ən üstündə ümumi parametrlər olur:
 | `space` | xeyr | Hər sualın altında boşluq, piksellə (imtahan: 57) |
 | `perCol` | xeyr | Sütunda sabit sual sayı. **Adətən istifadə etməyin** (bölmə 7) |
 | `fs` | xeyr | Şrift ölçüsü, piksellə (qayda: 13.5, imtahan: 14) |
+| `cardOn` | xeyr | İmtahan rejimində sonda ayrıca **Cavab kartı** səhifəsi yaradır (ilkin: `true`) |
 | `blocks` | bəli | Məzmun blokları siyahısı |
 
 ---
@@ -199,13 +209,13 @@ Hamısı `q` blokudur:
 | `t` | Sualın mətni |
 | `o` | Variantlar (5 ədəd). **Yazsanız test sualı, yazmasanız yalnız sual** |
 | `space` | Bu sualın altında boşluq (piksel). Verilməsə sənədin `space` dəyəri |
-| `fig` | Sualın içində şəkil (bölmə 6-dakı `fig` obyekti) |
+| `fig` | Sualın içində şəkil (bölmə 6-dakı `type: "fig"` olan `fig` obyekti) |
 | `oc` | Variantların sütun sayı (məcburi etmək istəsəniz). **Adətən yazmayın** |
 | `start` | Nömrələməni bu sualdan başlayaraq bu rəqəmdən davam etdir |
 
 **DİM quruluşu:**
 - Qapalı test (məs., 1–15): `o` yazın.
-- Kodlaşdırılan və açıq suallar (məs., 16–24): `o` yazmayın. Yalnız sual və yazı üçün boş yer qalır. Cavab kartı ayrıdır, vərəqdə xana çəkilmir.
+- Kodlaşdırılan və açıq suallar (məs., 16–24): `o` yazmayın. Yalnız sual və yazı üçün boş yer qalır.
 
 ### Variantlar avtomatik düzülür
 
@@ -224,6 +234,48 @@ Sütun sayını yazmaq lazım deyil. Alət ən geniş variantı ölçüb özü s
 - **Sm → piksel:** 1 sm ≈ 38, 1,5 sm ≈ 57, 2 sm ≈ 76, 3 sm ≈ 113, 4 sm ≈ 151.
 - Yazı üçün çox yer lazım olan açıq suallara böyük `space` yazın (məs., `"space":150`).
 - `perCol` yalnız hər suala **eyni** yer vermək istəyəndə lazımdır. Şəkilli suallar olanda sütunlar boş qala bilər, ona görə tövsiyə olunmur.
+
+---
+
+## Şablonlar
+
+Redaktorun yuxarı hissəsindəki **Şablon seç…** siyahısı ilə sıfırdan yazmadan hazır quruluşa başlaya bilərsiniz:
+
+- **5 variantlı test (2 sütun)**: `imtahan` rejimi, 2 sütun, `A–E` variantlı testlər və ad-soyad xətti.
+- **Açıq suallar (1 sütun)**: `imtahan` rejimi, 1 sütun, variantlarsız (`o` yoxdur), hər sualda `space: 150`.
+- **Qayda vərəqi (nümunə)**: `qayda` rejimi, 1 sütun, `h`, `p`, `eq`, `note` və `ps` bloklarından ibarət hazır struktur.
+
+Şablon seçildikdə təsdiq pəncərəsi çıxır; təsdiqləsəniz cari sənəd seçilən şablonla əvəz olunur.
+
+---
+
+## Kopyalama və sənəd siyahısı
+
+Birdən çox sənəd üzərində işləmək üçün:
+
+- **Kopyala**: cari sənədin surətini yaradır, başlığın sonuna `" (kopya)"` (eyni ad varsa `" (kopya 2)"` və s.) əlavə edir və brauzerdə ayrıca saxlayır.
+- **Sənədlər…**: kopyalanmış və saxlanılmış sənədlərin siyahısıdır. İstədiyiniz sənədi seçib dərhal yükləyə bilərsiniz.
+- **Sil**: **Sənədlər…** siyahısından seçilmiş sənədi təsdiqləmə ilə silir.
+
+---
+
+## Import / Export
+
+Sənədləri kompüterdə saxlamaq və ya başqası ilə paylaşmaq üçün:
+
+- **Yüklə (.json)**: cari sənədi `<rejim>_<başlıq>.json` adı ilə kompüterə endirir.
+- **Fayl aç**: kompüterdəki `.json` faylını seçib yoxlayır və redaktora yükləyir. Fayl zədəlidirsə və ya format səhvdirsə, status sətrində qırmızı xəta mesajı göstərilir.
+
+---
+
+## Cavab kartı
+
+İmtahan rejimində sənədin `cardOn` parametri `true` olduqda (ilkin vəziyyət belədir), sənədin sonunda avtomatik olaraq **Cavab kartı** səhifəsi yaradılır:
+
+- Qapalı (`o` olan) suallar üçün sual nömrəsi və `A B C D E` dairəvi xanalar göstərilir.
+- Açıq (`o` olmayan) suallar üçün xanalar əvəzinə sadə `____` xətti çəkilir.
+- Səhifə nömrələnməsi (`.pn`) imtahan vərəqlərinin ardınca davam edir və çap/PDF-də görünür.
+- İstəməsəniz redaktorun yuxarısındakı **Cavab kartı** işarəsini söndürə bilərsiniz (bu, JSON-da `"cardOn": false` kimi yazılır).
 
 ---
 
@@ -276,6 +328,9 @@ Kağıza düzgün çıxması üçün bu ayarlar vacibdir. Miqyas 100% olmasa öl
 |---|---|
 | **JSON sintaksis xətası** | Vergül, dırnaq və ya mötərizə səhvi. Blokların arasında vergül olsun, sonuncudan sonra olmasın. Dırnaq düz (`"`) olsun |
 | **Struktur xətası** | `blocks` yoxdur və ya `[ ]` içində deyil |
+| **İmport xətası** | Seçilən `.json` faylı düzgün JSON deyil və ya `blocks` strukturu pozulub |
+| **Sənəd tapılmadı** | Siyahıdan seçilən sənəd brauzer yaddaşında (`localStorage`) tapılmadı |
+| **q.fig "fig" tipli obyekt olmalıdır** | Sualın `fig` sahəsində `"type": "fig"` qeyd olunmayıb və ya obyekt səhvdir |
 | **naməlum tip "..."** | `type` yazılışı səhvdir. Mümkün olanlar: `h p note ps eq list gap pb row fig q` |
 | **blok N səhifədən hündürdür** | Bir blok bütöv səhifəyə sığmır. Onu iki hissəyə bölün |
 | **MathJax yüklənmədi** | İnternet yoxdur. Düsturlar ham mətn görünür. Bağlantını yoxlayıb səhifəni yeniləyin |
@@ -283,7 +338,7 @@ Kağıza düzgün çıxması üçün bu ayarlar vacibdir. Miqyas 100% olmasa öl
 | Şəkil çıxmır və ya yanlışdır | Koordinatlar `w` və `h` hüdudundan kənardadır, ya da `y` aşağı artır sanırsınız (burada yuxarı artır) |
 | Sütunun sonunda boş yer var | Növbəti sual sığmır, o növbəti sütuna keçir. Bu normaldır. İstəsəniz `space`-i azaldın |
 | Çapda ölçülər fərqlidir | Çap ayarlarında Scale 100% və Margins None olsun |
-| Sənəd itdi | Brauzer məlumatı silinib. Mətni faylda saxladığınız halda yenidən yapışdırın |
+| Sənəd itdi | Brauzer məlumatı silinib. **Yüklə (.json)** ilə saxladığınız faylı **Fayl aç** ilə geri yükləyin |
 
 ---
 
@@ -325,6 +380,7 @@ Redaktorda rejimi **İmtahan** seçib bunu yapışdırın:
  "startAt": 1,
  "cols": 2,
  "letters": "abcde",
+ "cardOn": true,
  "blocks": [
   {"type":"q","t":"$5^2-2\\cdot 3$ ifadəsinin qiymətini tapın.","o":["16","19","20","22","25"]},
   {"type":"q","t":"$\\dfrac{3}{4}+\\dfrac{1}{6}$ ifadəsinin qiymətini tapın.","o":["$\\dfrac{7}{12}$","$\\dfrac{11}{12}$","$\\dfrac{5}{6}$","$\\dfrac{13}{12}$","$1$"]},
