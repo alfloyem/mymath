@@ -178,7 +178,7 @@ const TEMPLATES={
    {type:"q",t:"Düzbucaqlı üçbucağın katetləri $6\\text{ sm}$ və $8\\text{ sm}$-dir. Hipotenuzu tapın.",space:150}
   ]
  },
- "qayda_nümunə":{
+ "qayda_numune":{
   name:"Qayda vərəqi (nümunə)",
   mode:"qayda",
   title:"Mövzu adı",
@@ -435,7 +435,8 @@ $('mode').onchange=e=>{
 
 $('tpl').onchange=e=>{
  const k=e.target.value;if(!k||!TEMPLATES[k])return;
- if(!confirm('Cari sənəd seçilən şablonla əvəz olunacaq. Davam edilsin?')){e.target.value='';return}
+ const dirty=(doc.blocks||[]).length>0&&J(doc)!==J(DEF[mode]);
+ if(dirty&&!confirm('Cari sənəd seçilən şablonla əvəz olunacaq. Davam edilsin?')){e.target.value='';return}
  const {name,...tplDoc}=clone(TEMPLATES[k]);
  doc=tplDoc;mode=doc.mode||'qayda';curKey='';$('docs').value='';e.target.value='';
  try{localStorage.setItem(KEY(mode),J(doc))}catch(err){}

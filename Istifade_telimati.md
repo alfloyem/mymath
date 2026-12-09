@@ -23,7 +23,7 @@ Sənədi **mətn kimi** yazırsınız, alət onu A4 səhifələrə düzür. Sonr
 Düymələr və seçimlər:
 - **Tətbiq et**: mətn qutusundakı dəyişiklikləri səhifəyə tətbiq edir və yadda saxlayır.
 - **Çap / PDF**: brauzerin çap / PDF pəncərəsini açır.
-- **Sıfırla**: cari rejimin ilkin nümunəsini geri qaytarır (yazdığınız dəyişikliklər sıfırlanır).
+- **Sıfırla**: cari rejimin ilkin nümunəsini geri qaytarır (yazdığınız dəyişikliklər sıfırlanır) və **Sənədlər…** siyahısındakı aktiv seçimi ayırır (saxlanılmış kopya silinmir).
 - **Kopyala**: cari sənədin surətini yaradır və **Sənədlər…** siyahısına əlavə edir.
 - **Sil**: **Sənədlər…** siyahısından seçilmiş sənədi silir.
 - **Yüklə (.json)**: cari sənədi `.json` faylı kimi kompüterə endirir.
@@ -81,7 +81,7 @@ Hər sənədin ən üstündə ümumi parametrlər olur:
 | `space` | xeyr | Hər sualın altında boşluq, piksellə (imtahan: 57) |
 | `perCol` | xeyr | Sütunda sabit sual sayı. **Adətən istifadə etməyin** (bölmə 7) |
 | `fs` | xeyr | Şrift ölçüsü, piksellə (qayda: 13.5, imtahan: 14) |
-| `cardOn` | xeyr | İmtahan rejimində sonda ayrıca **Cavab kartı** səhifəsi yaradır (ilkin: `true`) |
+| `cardOn` | xeyr | İmtahan rejimində sonda ayrıca **Cavab kartı** səhifəsi yaradır (ilkin: `true`). Qayda rejimində təsir etmir |
 | `blocks` | bəli | Məzmun blokları siyahısı |
 
 ---
@@ -245,7 +245,7 @@ Redaktorun yuxarı hissəsindəki **Şablon seç…** siyahısı ilə sıfırdan
 - **Açıq suallar (1 sütun)**: `imtahan` rejimi, 1 sütun, variantlarsız (`o` yoxdur), hər sualda `space: 150`.
 - **Qayda vərəqi (nümunə)**: `qayda` rejimi, 1 sütun, `h`, `p`, `eq`, `note` və `ps` bloklarından ibarət hazır struktur.
 
-Şablon seçildikdə təsdiq pəncərəsi çıxır; təsdiqləsəniz cari sənəd seçilən şablonla əvəz olunur.
+Cari sənəd boş deyilsə və rejimin ilkin nümunəsindən fərqlidirsə, şablon seçildikdə təsdiq pəncərəsi çıxır; təsdiqləsəniz cari sənəd seçilən şablonla əvəz olunur. Boş və ya dəyişdirilməmiş ilkin nümunədə şablon birbaşa yüklənir.
 
 ---
 
@@ -253,8 +253,9 @@ Redaktorun yuxarı hissəsindəki **Şablon seç…** siyahısı ilə sıfırdan
 
 Birdən çox sənəd üzərində işləmək üçün:
 
-- **Kopyala**: cari sənədin surətini yaradır, başlığın sonuna `" (kopya)"` (eyni ad varsa `" (kopya 2)"` və s.) əlavə edir və brauzerdə ayrıca saxlayır.
+- **Kopyala**: cari sənədin surətini yaradır, başlığın sonuna `" (kopya)"` (eyni ad varsa `" (kopya 2)"` və s.) əlavə edir, brauzerdə ayrıca saxlayır və **Sənədlər…** siyahısında aktiv sənəd kimi seçir (bundan sonra **Tətbiq et** və ya **Cavab kartı** dəyişiklikləri bu saxlanılmış sənədi də yeniləyir).
 - **Sənədlər…**: kopyalanmış və saxlanılmış sənədlərin siyahısıdır. İstədiyiniz sənədi seçib dərhal yükləyə bilərsiniz.
+- **Sıfırla**: aktiv saxlanılmış sənədlə əlaqəni kəsib (`Sənədlər…` seçimini təmizləyib) cari rejimin ilkin nümunəsini açır; **Sənədlər…** siyahısındakı saxlanılmış sənədi silmir.
 - **Sil**: **Sənədlər…** siyahısından seçilmiş sənədi təsdiqləmə ilə silir.
 
 ---
@@ -274,8 +275,10 @@ Sənədləri kompüterdə saxlamaq və ya başqası ilə paylaşmaq üçün:
 
 - Qapalı (`o` olan) suallar üçün sual nömrəsi və `A B C D E` dairəvi xanalar göstərilir.
 - Açıq (`o` olmayan) suallar üçün xanalar əvəzinə sadə `____` xətti çəkilir.
+- Başlıqdakı `info` sahəsi boşdursa, cavab kartında ehtiyat mətn kimi `"Qapalı test: N"` göstərilir (`N` — qapalı sualların sayıdır).
+- Hər cavab kartı səhifəsində 60 sual yerləşir (30-30 olmaqla 2 sütun). Sual sayı 60-dan çox olduqda avtomatik növbəti səhifəyə bölünür; ümumi xülasə sətri (`Qapalı suallar: N · Cəmi: M`) yalnız ilk cavab kartı səhifəsində göstərilir.
 - Səhifə nömrələnməsi (`.pn`) imtahan vərəqlərinin ardınca davam edir və çap/PDF-də görünür.
-- İstəməsəniz redaktorun yuxarısındakı **Cavab kartı** işarəsini söndürə bilərsiniz (bu, JSON-da `"cardOn": false` kimi yazılır).
+- İstəməsəniz redaktorun yuxarısındakı **Cavab kartı** işarəsini söndürə bilərsiniz (bu, JSON-da `"cardOn": false` kimi yazılır). Qayda rejimində bu qutu qeyri-aktiv olur və `cardOn` parametri sənədə təsir etmir.
 
 ---
 
