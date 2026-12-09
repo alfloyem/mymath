@@ -210,14 +210,20 @@ const num=(v,d)=>(v!==undefined&&v!==null&&v!==''&&Number.isFinite(+v))?+v:d;
 /* ===== Şəkil mini-dili (SVG, y yuxarı) ===== */
 function fx(src){src=String(src);if(!/^[\w+\-*\/^().\s]+$/.test(src))return null;const ok=['x','sqrt','abs','sin','cos','tan','exp','ln','pi'];if((src.match(/[a-z_]+/gi)||[]).some(w=>!ok.includes(w)))return null;try{return new Function('x','return '+src.replace(/\^/g,'**').replace(/\b(sqrt|abs|sin|cos|tan|exp)\b/g,'Math.$1').replace(/\bln\b/g,'Math.log').replace(/\bpi\b/g,'Math.PI'))}catch(e){return null}}
 const sub=s=>{s=esc(s);let o='',last=0,dn=0;s.replace(/_\{([^}]+)\}|_(\w)/g,(m,a,b,i)=>{const p=s.slice(last,i);if(p)o+=dn?`<tspan dy="-3">${p}</tspan>`:p;o+=`<tspan dy="${dn&&!p?0:3}" font-size="9">${a||b}</tspan>`;dn=1;last=i+m.length;return m});const t=s.slice(last);if(t)o+=dn?`<tspan dy="-3">${t}</tspan>`:t;return o};
+let figN=0;
 function fig(b){
  const w=num(b.w,200),h=num(b.h,120),pd=14,R=Math.PI/180,Y=y=>+(h-y).toFixed(2),pt=(x,y,r,a)=>[x+r*Math.cos(a*R),y+r*Math.sin(a*R)];
  const d=(p)=>p.map((q,i)=>(i?'L':'M')+q[0].toFixed(2)+' '+Y(q[1])).join('');
  const[ox,oy,kk]=Array.isArray(b.o)?b.o.map(Number):[0,0,1];
- let s='';
+ const hid='hz'+(++figN);
+ let s='',usesHatch=false;
  for(const [k,...a] of b.items||[]){
   if(k=='line')s+=`<path d="${d([[a[0],a[1]],[a[2],a[3]]])}"/>`;
-  else if(k=='poly')s+=`<path d="${d(a[0])}${a[1]?'Z':''}"${a[2]?` fill="${esc(a[2])}"`:''}/>`;
+  else if(k=='poly'){
+   let f=a[2];
+   if(f==='hatch'){f=`url(#${hid})`;usesHatch=true}
+   s+=`<path d="${d(a[0])}${a[1]?'Z':''}"${f?` fill="${esc(f)}"`:''}/>`;
+  }
   else if(k=='circle')s+=`<circle cx="${a[0]}" cy="${Y(a[1])}" r="${a[2]}"/>`;
   else if(k=='arc'){const[cx,cy,r,a1,a2]=a,p=pt(cx,cy,r,a1),q=pt(cx,cy,r,a2);s+=`<path d="M${p[0].toFixed(2)} ${Y(p[1])}A${r} ${r} 0 ${((a2-a1)%360+360)%360>180?1:0} 0 ${q[0].toFixed(2)} ${Y(q[1])}"/>`}
   else if(k=='right'){const[x,y,an,z=10]=a;s+=`<path d="${d([[x,y],pt(x,y,z,an),pt(x,y,z*1.4142,an+45),pt(x,y,z,an+90)])}Z"/>`}
@@ -226,7 +232,8 @@ function fig(b){
   else if(k=='text')s+=`<text x="${a[0]}" y="${Y(a[1])+4}" text-anchor="middle" stroke="none" fill="${esc(a[3]||'#111')}">${sub(a[2])}</text>`;
   else if(k=='pt')s+=`<circle cx="${a[0]}" cy="${Y(a[1])}" r="2" fill="#111"/><text x="${a[0]-8}" y="${Y(a[1])+14}" text-anchor="middle" stroke="none" fill="#111">${esc(a[2])}</text>`;
  }
- return `<div class="fig"><svg width="${w+2*pd}" height="${h+2*pd}" viewBox="${-pd} ${-pd} ${w+2*pd} ${h+2*pd}" style="overflow:visible"><g fill="none" stroke="#111" stroke-width="1.2" font-size="12" font-style="italic" font-family="Arial,sans-serif">${s}</g></svg></div>`;
+ const defs=usesHatch?`<defs><pattern id="${hid}" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#111" stroke-width="0.9"/></pattern></defs>`:'';
+ return `<div class="fig"><svg width="${w+2*pd}" height="${h+2*pd}" viewBox="${-pd} ${-pd} ${w+2*pd} ${h+2*pd}" style="overflow:visible">${defs}<g fill="none" stroke="#111" stroke-width="1.2" font-size="12" font-style="italic" font-family="Arial,sans-serif">${s}</g></svg></div>`;
 }
 
 /* ===== Blok tipləri ===== */
